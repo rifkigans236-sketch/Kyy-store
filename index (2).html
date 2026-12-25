@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100b1c">
+<meta name="description" content="KYY STORE — layanan Live Brand Ambassador. Pilih paket dan pesan dengan mudah.">
+<title>KYY STORE — Live Brand Ambassador</title>
+<style>
+:root{--bg:#0b0812;--panel:#171022;--panel2:#21152f;--purple:#a855f7;--pink:#e879f9;--text:#f8f4ff;--muted:#b9acc9;--line:#39264c;--good:#86efac;--warn:#fcd34d}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#35134d 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}.wrap{width:min(1050px,92%);margin:auto}.top{position:sticky;top:0;z-index:10;background:#0b0812eF;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}.topinner{padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:14px}.logo{font-weight:950;letter-spacing:2px;font-size:1.2rem;white-space:nowrap}.logo span{color:var(--pink)}nav{display:flex;gap:7px;overflow-x:auto;max-width:75%;scrollbar-width:thin}nav a{font-size:.82rem;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:9px;white-space:nowrap}nav a:hover{background:#2a193a;color:white}
+.hero{padding:70px 0 48px;text-align:center}.eyebrow{color:#e9b8ff;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.6rem,8vw,5rem);line-height:1.02;margin:14px 0;background:linear-gradient(90deg,#fff,#d8a4ff,#f0abff);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);max-width:620px;margin:16px auto 25px}.btn{display:inline-block;background:linear-gradient(100deg,var(--purple),#d946ef);color:white;border:0;border-radius:12px;padding:12px 18px;font-weight:800;text-decoration:none;cursor:pointer;box-shadow:0 8px 28px #a855f744}.btn.secondary{background:#30203e;border:1px solid #69418a;box-shadow:none}.btn.small{padding:9px 12px;font-size:.88rem}
+section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.heading h2{font-size:1.8rem;margin:0 0 5px}.heading p{color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:14px}.package,.tile{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:17px;padding:20px}.package small{color:#d8b4fe}.package h3{margin:8px 0 2px}.price{font-size:1.65rem;font-weight:900;color:#e9b8ff}.package button{width:100%;margin-top:14px;background:#39234e;color:white;border:1px solid #69418a;border-radius:10px;padding:10px;font-weight:750;cursor:pointer}.package button:hover{background:#56316f}.selected{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink),0 10px 35px #a855f722}
+.panel{background:#140e1e;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);max-width:760px;margin:auto}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:.9rem;font-weight:700}input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#0e0a15;color:var(--text);font:inherit}textarea{min-height:90px;resize:vertical}.hint,.muted{font-size:.86rem;color:var(--muted)}.paybox{background:#20152d;border:1px solid var(--line);padding:15px;border-radius:13px;margin-top:17px}.paybox h3{margin:0 0 5px}.paybox p{margin:4px 0;color:var(--muted);font-size:.9rem}.notice{color:#f3d5ff;font-size:.85rem;margin:12px 0}.submit{width:100%;margin-top:18px;font-size:1rem}.statusline{padding:12px;border-radius:12px;background:#21152f;border:1px solid var(--line);margin-top:12px}.status{display:inline-block;border-radius:99px;padding:4px 9px;font-size:.78rem;background:#49351a;color:#fde68a}.status.paid,.status.done{background:#153923;color:#bbf7d0}.status.process{background:#30204e;color:#e9d5ff}.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.tile h3{margin:4px 0 7px}.tile p{color:var(--muted);margin:0}.promo{border-color:#75439a;background:linear-gradient(135deg,#32134a,#1a1027)}.tag{font-size:.75rem;color:#f0abfc;letter-spacing:1px;text-transform:uppercase;font-weight:800}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.footer{text-align:center;color:var(--muted);padding:28px 0 45px;font-size:.85rem}.warning{border:1px solid #73551c;background:#2b2110;color:#fde68a;padding:12px 14px;border-radius:12px;font-size:.86rem;margin:12px 0}.danger{border-color:#713b46;background:#2b141b;color:#fecdd3}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:#e9b8ff}
+@media(max-width:680px){.topinner{align-items:flex-start;flex-direction:column}.topinner nav{max-width:100%;width:100%}.hero{padding-top:48px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap topinner"><a class="logo" href="#beranda" style="text-decoration:none">KYY<span> STORE</span></a>
+<nav aria-label="Navigasi utama">
+<a href="#paket">Harga</a><a href="#order">Order</a><a href="#status">Cek Status</a><a href="#testimoni">Testimoni</a><a href="#promo">Promo</a><a href="#kontak">Kontak</a><a href="#developer">Developer</a>
+</nav></div></header>
+<main>
+<section id="beranda" class="wrap hero"><div class="eyebrow">Live Brand Ambassador</div><h1>Make Your Live<br>Stand Out.</h1><p>Butuh Brand Ambassador untuk menemani live kamu? Pilih durasi, isi detail pesanan, lalu kirim order ke admin KYY STORE.</p><a class="btn" href="#paket">Lihat Paket</a></section>
+<section id="paket" class="wrap"><div class="heading"><h2>Daftar Paket</h2><p>Pilih durasi live sesuai kebutuhanmu.</p></div><div class="grid" id="packages"></div></section>
+<section id="order" class="wrap"><div class="heading"><h2>Form Pemesanan</h2><p>Lengkapi data berikut dengan benar.</p></div><div class="panel">
+<form id="orderForm"><div class="formgrid">
+<div class="field"><label for="name">Nama pelanggan</label><input id="name" required maxlength="60" placeholder="Nama kamu"></div>
+<div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
+<div class="field full"><label for="package">Pilih paket</label><select id="package" required><option value="">-- Pilih paket --</option></select></div>
+<div class="field"><label for="date">Tanggal live</label><input id="date" type="date" required></div>
+<div class="field"><label for="time">Jam mulai</label><input id="time" type="time" required></div>
+<div class="field full"><label for="platform">Platform live</label><select id="platform" required><option value="">-- Pilih platform --</option><option>TikTok</option><option>YouTube</option></select></div>
+<div class="field full"><label for="payment">Metode pembayaran</label><select id="payment" required><option value="">-- Pilih pembayaran --</option><option>QRIS</option><option>DANA</option><option>GoPay</option><option>OVO</option><option>E-wallet lainnya</option></select></div>
+<div class="field full"><label for="notes">Catatan pesanan (opsional)</label><textarea id="notes" maxlength="500" placeholder="Platform live, nama akun, detail kebutuhan, dan lainnya"></textarea></div>
+</div>
+<div class="paybox"><h3>Informasi pembayaran</h3><p>Setelah mengirim order, admin akan memberikan QRIS atau detail e-wallet resmi untuk pembayaran.</p><p><strong>Jangan transfer ke rekening/nomor yang tidak dikonfirmasi admin.</strong></p></div>
+<p class="notice">Order dikirim melalui WhatsApp. Pesanan diproses setelah admin mengonfirmasi jadwal dan pembayaran.</p>
+<button class="btn submit" type="submit">Kirim Order ke WhatsApp</button></form>
+</div></section>
+<section id="status" class="wrap"><div class="heading"><h2>Cek Status Pesanan</h2><p>Masukkan ID order yang kamu dapat setelah mengirim pesanan.</p></div><div class="panel">
+<div class="field"><label for="lookupId">ID Pesanan</label><input id="lookupId" placeholder="Contoh: KYY-12345678"></div><button class="btn" id="checkStatus" style="margin-top:12px">Cek Status</button><div id="statusResult" aria-live="polite"></div>
+<p class="hint">Catatan: versi demo ini hanya dapat membaca pesanan yang tersimpan di browser/perangkat yang sama. Status lintas perangkat memerlukan database/backend.</p></div></section>
+<section id="testimoni" class="wrap"><div class="heading"><h2>Rating & Testimoni Pelanggan</h2><p>Bagikan pengalamanmu menggunakan layanan KYY STORE.</p></div><div class="panel">
+<form id="reviewForm"><div class="formgrid">
+<div class="field"><label for="reviewName">Nama / nickname</label><input id="reviewName" required maxlength="40" placeholder="Nama atau nickname"></div>
+<div class="field"><label for="reviewStars">Rating bintang</label><select id="reviewStars" required><option value="">Pilih rating</option><option value="5">★★★★★ — 5/5</option><option value="4">★★★★☆ — 4/5</option><option value="3">★★★☆☆ — 3/5</option><option value="2">★★☆☆☆ — 2/5</option><option value="1">★☆☆☆☆ — 1/5</option></select></div>
+<div class="field full"><label for="reviewComment">Komentar</label><textarea id="reviewComment" required maxlength="500" placeholder="Tulis komentar atau saran (maksimal 500 karakter)"></textarea></div>
+</div><button class="btn submit" type="submit">Kirim Rating & Komentar</button></form>
+<p class="hint">Ulasan pada versi ini disimpan di browser/perangkat pengirim. Agar semua pengunjung dapat melihat ulasan yang sama, hubungkan ke database/backend dan tambahkan moderasi.</p>
+<div id="reviewList" style="margin-top:20px"></div>
+</div></section>
+<section id="promo" class="wrap"><div class="heading"><h2>Promo dan Diskon</h2><p>Informasi promo resmi dari KYY STORE.</p></div><div class="tile promo"><span class="tag">Info promo</span><h3>Promo segera hadir</h3><p>Belum ada promo aktif yang dikonfirmasi. Hubungi admin untuk menanyakan penawaran terbaru.</p></div></section>
+<section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin KYY STORE</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
+<section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Panel demo untuk memeriksa data order lokal.</p></div><div class="panel">
+<div class="warning"><strong>Login developer memerlukan backend.</strong> Form di bawah ini hanya tampilan antarmuka dan tidak memverifikasi akun. Jangan masukkan password sungguhan sampai autentikasi server-side dikonfigurasi. Jangan menyimpan password di HTML atau JavaScript.</div>
+<form id="developerLogin"><div class="formgrid">
+<div class="field"><label for="devNick">Nickname developer</label><input id="devNick" autocomplete="username" placeholder="Nickname developer" required></div>
+<div class="field"><label for="devPassword">Password</label><input id="devPassword" type="password" autocomplete="current-password" placeholder="Password developer" required></div>
+</div><button class="btn secondary" type="submit" style="margin-top:12px">Masuk (belum aktif)</button><p id="loginMessage" class="hint" aria-live="polite"></p></form>
+<div class="row"><strong>Pesanan tersimpan di perangkat ini</strong><button class="btn secondary small" id="refreshAdmin">Muat ulang</button></div>
+<div id="adminOrders" style="margin-top:14px"></div>
+</div></section>
+</main>
+<footer class="footer">© <span id="year"></span> KYY STORE. All rights reserved.</footer>
+<script>
+const ADMIN_WHATSAPP="6285716937359";
+const packages=[
+{name:"Paket 1 Jam",price:8000},
+{name:"Paket 2 Jam",price:15000},
+{name:"Paket 3 Jam",price:20000},
+{name:"Paket 4 Jam",price:25000},
+{name:"Paket 5 Jam",price:30000}
+];
+const STORE_KEY="kyy_store_demo_orders_v1";
+const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
+const getOrders=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return[]}};
+const saveOrders=orders=>localStorage.setItem(STORE_KEY,JSON.stringify(orders));
+const cards=document.getElementById("packages"),select=document.getElementById("package");
+packages.forEach((p,i)=>{const card=document.createElement("article");card.className="package";card.innerHTML=`<small>LIVE BRAND AMBASSADOR</small><h3>${p.name}</h3><div class="price">${rupiah(p.price)}</div><button type="button" data-index="${i}">Pilih Paket</button>`;cards.appendChild(card);const opt=document.createElement("option");opt.value=String(i);opt.textContent=`${p.name} — ${rupiah(p.price)}`;select.appendChild(opt)});
+cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
+document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("orderForm").addEventListener("submit",e=>{
+e.preventDefault();const idx=Number(select.value),p=packages[idx];if(!p){alert("Pilih paket terlebih dahulu.");return}
+const data={name:document.getElementById("name").value.trim(),wa:document.getElementById("wa").value.trim(),date:document.getElementById("date").value,time:document.getElementById("time").value,payment:document.getElementById("payment").value,platform:document.getElementById("platform").value,notes:document.getElementById("notes").value.trim()};
+const orderId="KYY-"+Date.now().toString().slice(-8);
+const orders=getOrders();orders.push({id:orderId,package:p.name,price:p.price,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
+const message=["HALO KYY STORE, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga: "+rupiah(p.price),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
+document.getElementById("lookupId").value=orderId;renderStatus(orderId);
+window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
+});
+function renderStatus(id){const result=document.getElementById("statusResult");const order=getOrders().find(o=>o.id.toLowerCase()===id.trim().toLowerCase());if(!order){result.innerHTML='<div class="statusline">Pesanan tidak ditemukan pada browser ini. Pastikan ID benar atau hubungi admin.</div>';return}
+result.innerHTML=`<div class="statusline"><strong>${order.id}</strong><p>${order.package} — ${rupiah(order.price)}</p><p>Jadwal: ${order.date} pukul ${order.time}</p><span class="status">${order.status}</span></div>`}
+document.getElementById("checkStatus").addEventListener("click",()=>renderStatus(document.getElementById("lookupId").value));
+function renderAdmin(){const box=document.getElementById("adminOrders"),orders=getOrders().slice().reverse();if(!orders.length){box.innerHTML='<div class="empty">Belum ada order demo yang dibuat dari browser ini.</div>';return}
+box.innerHTML='<div class="tablewrap"><table><thead><tr><th>ID</th><th>Paket</th><th>Jadwal</th><th>Status</th><th>Ubah</th></tr></thead><tbody>'+orders.map(o=>`<tr><td>${o.id}</td><td>${o.package}</td><td>${o.date} ${o.time}</td><td>${o.status}</td><td><select data-order="${o.id}" aria-label="Ubah status ${o.id}"><option ${o.status==="Menunggu konfirmasi"?"selected":""}>Menunggu konfirmasi</option><option ${o.status==="Pembayaran diterima"?"selected":""}>Pembayaran diterima</option><option ${o.status==="Sedang diproses"?"selected":""}>Sedang diproses</option><option ${o.status==="Selesai"?"selected":""}>Selesai</option></select></td></tr>`).join("")+'</tbody></table></div>';
+box.querySelectorAll("select[data-order]").forEach(sel=>sel.addEventListener("change",()=>{const all=getOrders(),item=all.find(o=>o.id===sel.dataset.order);if(item){item.status=sel.value;saveOrders(all);renderAdmin()}}))}
+
+const REVIEW_KEY="kyy_store_reviews_v1";
+function getReviews(){try{return JSON.parse(localStorage.getItem(REVIEW_KEY)||"[]")}catch{return[]}}
+function renderReviews(){const box=document.getElementById("reviewList"),reviews=getReviews().slice().reverse();if(!reviews.length){box.innerHTML='<div class="empty">Belum ada ulasan. Jadilah pelanggan pertama yang memberikan rating.</div>';return}
+box.innerHTML=reviews.map(r=>`<article class="tile" style="margin-top:10px"><div class="row"><strong>${escapeText(r.name)}</strong><span style="color:#fcd34d">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)} (${r.stars}/5)</span></div><p style="margin-top:8px">${escapeText(r.comment)}</p><div class="hint">${new Date(r.createdAt).toLocaleDateString("id-ID")}</div></article>`).join("")}
+function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.getElementById("reviewForm").addEventListener("submit",e=>{e.preventDefault();const reviews=getReviews();reviews.push({name:document.getElementById("reviewName").value.trim(),stars:Number(document.getElementById("reviewStars").value),comment:document.getElementById("reviewComment").value.trim(),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews));e.target.reset();renderReviews();alert("Terima kasih! Ulasan tersimpan pada perangkat ini.")});
+document.getElementById("developerLogin").addEventListener("submit",e=>{e.preventDefault();document.getElementById("loginMessage").textContent="Login belum aktif. Hubungkan autentikasi backend terlebih dahulu; kredensial tidak dikirim atau disimpan oleh halaman ini.";});
+renderReviews();
+
+document.getElementById("refreshAdmin").addEventListener("click",renderAdmin);
+renderAdmin();
+</script>
+</body>
+</html>
