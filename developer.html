@@ -81,6 +81,15 @@
 
     const $ = id => document.getElementById(id);
 
+    console.log("KYY STORE Developer: JavaScript aktif");
+
+window.addEventListener("error", (event) => {
+  console.error("KYY ERROR:", event.message);
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+  console.error("KYY PROMISE ERROR:", event.reason);
+});
     async function refresh() {
       const packages = await getPackages();
       const promos = await getPromos();
