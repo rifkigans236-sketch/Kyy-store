@@ -1,2 +1,2 @@
-const SUPABASE_URL = "ISI_PROJECT_URL";
-const SUPABASE_KEY = "ISI_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://bcrsqkoauspfbwqbymca.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_GF51GZEN661UUdgvQng5Vw_2lU9oPaK";
