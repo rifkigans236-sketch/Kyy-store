@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer Dashboard - KYY STORE</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      padding: 20px;
+      max-width: 650px;
+      margin: auto;
+    }
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0;
+      border-radius: 8px;
+      border: 0;
+    }
+    button { background: #2563eb; color: white; }
+    section {
+      background: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+    .hidden { display: none; }
+    .item {
+      padding: 12px;
+      border-bottom: 1px solid #475569;
+    }
+    .item button { background: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h2>KYY STORE - Developer</h2>
+
+  <section id="login">
+    <h3>Login Developer</h3>
+    <input id="email" type="email" placeholder="Email Developer">
+    <input id="password" type="password" placeholder="Password">
+    <button id="loginBtn">Login</button>
+    <p id="message"></p>
+  </section>
+
+  <main id="dashboard" class="hidden">
+    <button id="logoutBtn">Logout</button>
+
+    <section>
+      <h3>Kelola Paket</h3>
+      <input id="packageName" placeholder="Nama paket">
+      <input id="packageDescription" placeholder="Deskripsi">
+      <input id="packagePrice" type="number" placeholder="Harga">
+      <button id="addPackage">Tambah Paket</button>
+      <div id="packages"></div>
+    </section>
+
+    <section>
+      <h3>Kelola Promo</h3>
+      <input id="promoCode" placeholder="Kode promo">
+      <input id="promoDescription" placeholder="Deskripsi promo">
+      <input id="promoDiscount" type="number" min="1" max="100" placeholder="Diskon (%)">
+      <button id="addPromo">Tambah Promo</button>
+      <div id="promos"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { supabase } from "./supabase-client.js";
+    import {
+      developerLogin,
+      developerLogout,
+      getPackages,
+      getPromos
+    } from "./developer.js";
+
+    const $ = id => document.getElementById(id);
+
+    async function refresh() {
+      const packages = await getPackages();
+      const promos = await getPromos();
+
+      $("packages").innerHTML = packages.map(p => `
+        <div class="item">
+          <b>${escapeHtml(p.name)}</b>
+          <p>Rp ${Number(p.price).toLocaleString("id-ID")}</p>
+          <button data-delete-package="${p.id}">Hapus</button>
+        </div>
+      `).join("");
+
+      $("promos").innerHTML = promos.map(p => `
+        <div class="item">
+          <b>${escapeHtml(p.code)}</b>
+          <p>Diskon ${p.discount_percent}%</p>
+          <button data-delete-promo="${p.id}">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+      })[c]);
+    }
+
+    $("loginBtn").onclick = async () => {
+      try {
+        await developerLogin($("email").value, $("password").value);
+        $("login").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        $("message").textContent = "";
+        await refresh();
+      } catch (e) {
+        $("message").textContent = e.message;
+      }
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await developerLogout();
+      $("dashboard").classList.add("hidden");
+      $("login").classList.remove("hidden");
+    };
+
+    $("addPackage").onclick = async () => {
+      const name = $("packageName").value.trim();
+      const price = Number($("packagePrice").value);
+      if (!name || !Number.isSafeInteger(price) || price < 0) {
+        alert("Periksa nama dan harga paket.");
+        return;
+      }
+      const { error } = await supabase.from("packages").insert({
+        name,
+        description: $("packageDescription").value.trim(),
+        price,
+        is_active: true
+      });
+      if (error) return alert(error.message);
+      $("packageName").value = "";
+      $("packageDescription").value = "";
+      $("packagePrice").value = "";
+      await refresh();
+    };
+
+    $("addPromo").onclick = async () => {
+      const code = $("promoCode").value.trim().toUpperCase();
+      const discount = Number($("promoDiscount").value);
+      if (!code || !Number.isInteger(discount) || discount < 1 || discount > 100) {
+        alert("Kode promo dan diskon harus valid.");
+        return;
+      }
+      const { error } = await supabase.from("promos").insert({
+        code,
+        description: $("promoDescription").value.trim(),
+        discount_percent: discount,
+        is_active: true
+      });
+      if (error) return alert(error.message);
+      $("promoCode").value = "";
+      $("promoDescription").value = "";
+      $("promoDiscount").value = "";
+      await refresh();
+    };
+
+    document.addEventListener("click", async event => {
+      const packageId = event.target.dataset.deletePackage;
+      const promoId = event.target.dataset.deletePromo;
+
+      if (packageId && confirm("Hapus paket ini?")) {
+        const { error } = await supabase.from("packages")
+          .delete().eq("id", packageId);
+        if (error) return alert(error.message);
+        await refresh();
+      }
+
+      if (promoId && confirm("Hapus promo ini?")) {
+        const { error } = await supabase.from("promos")
+          .delete().eq("id", promoId);
+        if (error) return alert(error.message);
+        await refresh();
+      }
+    });
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (sessionData.session) {
+      const { data: admin } = await supabase.from("developer_admins")
+        .select("user_id")
+        .eq("user_id", sessionData.session.user.id)
+        .maybeSingle();
+
+      if (admin) {
+        $("login").classList.add("hidden");
+        $("dashboard").classList.remove("hidden");
+        await refresh();
+      } else {
+        await supabase.auth.signOut();
+      }
+    }
+  </script>
+</body>
+</html>
