@@ -84,7 +84,6 @@ async function loadPackages() {
     price: Number(p.price)
   }));
 }
-];
 const STORE_KEY="kyy_store_demo_orders_v1";
 const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
 const getOrders=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return[]}};
