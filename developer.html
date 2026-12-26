@@ -150,6 +150,11 @@
         max="100"
         placeholder="Diskon (%)"
       >
+      <label class="muted" for="promoStartsAt">Mulai berlaku (opsional)</label>
+      <input id="promoStartsAt" type="datetime-local">
+      <label class="muted" for="promoEndsAt">Berakhir (opsional)</label>
+      <input id="promoEndsAt" type="datetime-local">
+      <input id="promoMaxRedemptions" type="number" min="1" step="1" placeholder="Batas penukaran (kosong = tanpa batas)">
 
       <button id="addPromo">Tambah Promo</button>
       <p id="promoMessage" class="message"></p>
@@ -207,10 +212,12 @@
         <b>${escapeHtml(item.code)}</b>
         <p>${escapeHtml(item.description)}</p>
         <p>Diskon ${escapeHtml(item.discount_percent)}%</p>
-        <button class="danger"
-          data-delete-promo="${escapeHtml(item.id)}">
-          Hapus Promo
-        </button>
+        <p>Mulai: ${item.starts_at ? escapeHtml(new Date(item.starts_at).toLocaleString("id-ID")) : "Langsung"}</p>
+        <p>Berakhir: ${item.ends_at ? escapeHtml(new Date(item.ends_at).toLocaleString("id-ID")) : "Tidak dibatasi"}</p>
+        <p>Penukaran: ${Number(item.redeemed_count || 0)} / ${item.max_redemptions == null ? "∞" : escapeHtml(item.max_redemptions)}</p>
+        <p>Status: ${item.is_active ? "Aktif" : "Nonaktif"}</p>
+        <button data-toggle-promo="${escapeHtml(item.id)}" data-active="${item.is_active ? "true" : "false"}">${item.is_active ? "Nonaktifkan" : "Aktifkan"}</button>
+        <button class="danger" data-delete-promo="${escapeHtml(item.id)}">Hapus Promo</button>
       </div>
     `).join("");
 
@@ -298,11 +305,19 @@
     const code = $("promoCode").value.trim().toUpperCase();
     const description = $("promoDescription").value.trim();
     const discount = Number($("promoDiscount").value);
+    const startsValue = $("promoStartsAt").value;
+    const endsValue = $("promoEndsAt").value;
+    const maxValue = $("promoMaxRedemptions").value;
+    const startsAt = startsValue ? new Date(startsValue).toISOString() : null;
+    const endsAt = endsValue ? new Date(endsValue).toISOString() : null;
+    const maxRedemptions = maxValue === "" ? null : Number(maxValue);
 
     if (!code || !Number.isInteger(discount) ||
-        discount < 1 || discount > 100) {
+        discount < 1 || discount > 100 ||
+        (maxRedemptions !== null && (!Number.isSafeInteger(maxRedemptions) || maxRedemptions < 1)) ||
+        (startsAt && endsAt && new Date(endsAt) <= new Date(startsAt))) {
       $("promoMessage").textContent =
-        "Isi kode promo dan diskon 1–100 dengan benar.";
+        "Periksa kode, diskon 1–100, batas penukaran, dan rentang tanggal.";
       return;
     }
 
@@ -315,6 +330,10 @@
           code,
           description,
           discount_percent: discount,
+          starts_at: startsAt,
+          ends_at: endsAt,
+          max_redemptions: maxRedemptions,
+          redeemed_count: 0,
           is_active: true
         });
 
@@ -323,6 +342,9 @@
       $("promoCode").value = "";
       $("promoDescription").value = "";
       $("promoDiscount").value = "";
+      $("promoStartsAt").value = "";
+      $("promoEndsAt").value = "";
+      $("promoMaxRedemptions").value = "";
       $("promoMessage").textContent = "Promo berhasil ditambahkan.";
 
       await refresh();
@@ -367,9 +389,16 @@
   document.addEventListener("click", event => {
     const packageId = event.target.dataset.deletePackage;
     const promoId = event.target.dataset.deletePromo;
+    const togglePromoId = event.target.dataset.togglePromo;
 
     if (packageId) deleteItem("packages", packageId);
     if (promoId) deleteItem("promos", promoId);
+    if (togglePromoId) {
+      const active = event.target.dataset.active === "true";
+      supabase.from("promos").update({is_active: !active}).eq("id", togglePromoId)
+        .then(({error}) => error ? alert(error.message) : refresh())
+        .catch(error => alert(error.message));
+    }
   });
 
   // Impor dinamis agar error pemuatan modul terlihat di halaman.
