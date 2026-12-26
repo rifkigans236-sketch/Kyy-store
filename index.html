@@ -29,6 +29,11 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <div class="field"><label for="name">Nama pelanggan</label><input id="name" required maxlength="60" placeholder="Nama kamu"></div>
 <div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
 <div class="field full"><label for="package">Pilih paket</label><select id="package" required><option value="">-- Pilih paket --</option></select></div>
+<div class="field full" id="customDurationField" hidden>
+  <label for="customHours">Ketik durasi sendiri (jam)</label>
+  <input id="customHours" type="number" min="1" max="168" step="1" inputmode="numeric" placeholder="Contoh: 4">
+  <span class="hint">Harga paket custom Rp8.000 per jam.</span>
+</div>
 <div class="field full">
   <div class="paybox" id="pricePreview" aria-live="polite">
     <h3>Rincian harga</h3>
@@ -89,9 +94,27 @@ const getOrders=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]"
 const saveOrders=orders=>localStorage.setItem(STORE_KEY,JSON.stringify(orders));
 const cards=document.getElementById("packages"),select=document.getElementById("package");
 const pricePreview=document.getElementById("pricePreview");
+const customDurationField=document.getElementById("customDurationField");
+const customHoursInput=document.getElementById("customHours");
+const CUSTOM_HOURLY_PRICE=8000;
+function getSelectedPackage(){
+  if(select.value==="custom"){
+    const hours=Number(customHoursInput.value);
+    if(!Number.isSafeInteger(hours) || hours<1 || hours>168) return null;
+    return {name:hours+" Jam (Paket Custom)",price:hours*CUSTOM_HOURLY_PRICE,hours,custom:true};
+  }
+  if(select.value==="") return null;
+  return packages[Number(select.value)] || null;
+}
+function updateCustomDurationField(){
+  const isCustom=select.value==="custom";
+  customDurationField.hidden=!isCustom;
+  customHoursInput.required=isCustom;
+  if(!isCustom) customHoursInput.setCustomValidity("");
+  updatePricePreview();
+}
 function updatePricePreview(){
-  const index=Number(select.value);
-  const p=select.value!=="" ? packages[index] : null;
+  const p=getSelectedPackage();
   if(!p){
     pricePreview.innerHTML="<h3>Rincian harga</h3><p>Pilih paket untuk melihat harga dan diskon.</p>";
     return;
@@ -101,13 +124,15 @@ function updatePricePreview(){
   pricePreview.innerHTML=
     "<h3>Rincian harga</h3>"+
     "<p>Paket: <strong>"+escapeHtml(p.name)+"</strong></p>"+
+    (p.custom ? "<p>Perhitungan: "+p.hours+" jam × "+rupiah(CUSTOM_HOURLY_PRICE)+"</p>" : "")+
     "<p>Harga normal: <strong>"+rupiah(p.price)+"</strong></p>"+
     (discount ? "<p style='color:var(--good)'>Diskon ("+discount+"%): -"+rupiah(p.price-total)+"</p>" :
       "<p>Diskon: <strong>"+(appliedPromo ? "0%" : "Belum ada kode promo")+"</strong></p>")+
     "<p style='font-size:1.15rem;color:var(--good)'>Total: <strong>"+rupiah(total)+"</strong></p>"+
     (appliedPromo ? "<p>Kode promo: "+escapeHtml(appliedPromo.code)+"</p>" : "<p class='hint'>Gunakan kode di bagian Tukar Kode Promo untuk mendapat potongan harga, jika tersedia.</p>");
 }
-select.addEventListener("change",updatePricePreview);
+select.addEventListener("change",updateCustomDurationField);
+customHoursInput.addEventListener("input",updatePricePreview);
 loadPackages().then(() => {
   cards.replaceChildren();
   select.innerHTML = '<option value="">-- Pilih paket --</option>';
@@ -140,6 +165,11 @@ loadPackages().then(() => {
     select.appendChild(opt);
   });
 
+  const customOption=document.createElement("option");
+  customOption.value="custom";
+  customOption.textContent="Ketik durasi sendiri";
+  select.appendChild(customOption);
+
   if (packages.length === 0) {
     cards.textContent = "Belum ada paket aktif.";
   }
@@ -148,7 +178,7 @@ loadPackages().then(() => {
   console.error("Gagal memuat paket:", error);
   cards.textContent = "Gagal memuat paket. Silakan hubungi admin.";
 });
-cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;updatePricePreview();document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
+cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;updateCustomDurationField();document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
 document.getElementById("applyPromo").addEventListener("click",async()=>{
   const code=document.getElementById("promoInput").value.trim().toUpperCase();
   const result=document.getElementById("promoResult");
@@ -175,8 +205,8 @@ document.getElementById("year").textContent=new Date().getFullYear();
 document.getElementById("orderForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const waWindow=window.open("about:blank","_blank");
-const idx=Number(select.value),p=packages[idx];
-if(!p){if(waWindow)waWindow.close();alert("Pilih paket terlebih dahulu.");return;}
+const p=getSelectedPackage();
+if(!p){if(waWindow)waWindow.close();alert(select.value==="custom" ? "Masukkan durasi 1 sampai 168 jam." : "Pilih paket terlebih dahulu.");return;}
 const data={name:document.getElementById("name").value.trim(),wa:document.getElementById("wa").value.trim(),date:document.getElementById("date").value,time:document.getElementById("time").value,payment:document.getElementById("payment").value,platform:document.getElementById("platform").value,notes:document.getElementById("notes").value.trim()};
 let finalPrice=p.price;
 if(appliedPromo){
