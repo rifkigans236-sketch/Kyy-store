@@ -44,9 +44,17 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <div class="field"><label for="time">Jam mulai</label><input id="time" type="time" required></div>
 <div class="field full"><label for="platform">Platform live</label><select id="platform" required><option value="">-- Pilih platform --</option><option>TikTok</option><option>YouTube</option></select></div>
 <div class="field full"><label for="payment">Metode pembayaran</label><select id="payment" required><option value="">-- Pilih pembayaran --</option><option>QRIS</option><option>DANA</option><option>GoPay</option><option>OVO</option><option>E-wallet lainnya</option></select></div>
+<div class="field full" id="danaPaymentInfo" hidden>
+  <div class="paybox"><h3>Pembayaran DANA</h3><p>Silakan transfer ke nomor DANA berikut:</p><p style="font-size:1.2rem;color:var(--good)"><strong>6285716937359</strong></p><p>Atas nama admin PIXELGTPS. Setelah transfer, unggah bukti pembayaran di bawah ini.</p></div>
+</div>
+<div class="field full" id="paymentProofField" hidden>
+  <label for="paymentProof">Bukti pembayaran (gambar atau PDF)</label>
+  <input id="paymentProof" type="file" accept="image/*,application/pdf">
+  <span class="hint">Maksimal 5 MB. Bukti akan dibagikan bersama pesan order melalui menu berbagi perangkat jika didukung.</span>
+</div>
 <div class="field full"><label for="notes">Catatan pesanan (opsional)</label><textarea id="notes" maxlength="500" placeholder="Platform live, nama akun, detail kebutuhan, dan lainnya"></textarea></div>
 </div>
-<div class="paybox"><h3>Informasi pembayaran</h3><p>Setelah mengirim order, admin akan memberikan QRIS atau detail e-wallet resmi untuk pembayaran.</p><p><strong>Jangan transfer ke rekening/nomor yang tidak dikonfirmasi admin.</strong></p></div>
+<div class="paybox"><h3>Informasi pembayaran</h3><p>Pilih DANA untuk melihat nomor tujuan transfer dan mengunggah bukti pembayaran. Untuk metode lain, silakan tunggu instruksi admin.</p><p><strong>Pastikan nama penerima dan nomor tujuan benar sebelum transfer.</strong></p></div>
 <p class="notice">Order dikirim melalui WhatsApp. Pesanan diproses setelah admin mengonfirmasi jadwal dan pembayaran.</p>
 <button class="btn submit" type="submit">Kirim Order ke WhatsApp</button></form>
 </div></section>
@@ -133,6 +141,16 @@ function updatePricePreview(){
 }
 select.addEventListener("change",updateCustomDurationField);
 customHoursInput.addEventListener("input",updatePricePreview);
+const paymentSelect=document.getElementById("payment");
+const danaPaymentInfo=document.getElementById("danaPaymentInfo");
+const paymentProofField=document.getElementById("paymentProofField");
+const paymentProofInput=document.getElementById("paymentProof");
+paymentSelect.addEventListener("change",()=>{
+  const isDana=paymentSelect.value==="DANA";
+  danaPaymentInfo.hidden=!isDana;
+  paymentProofField.hidden=!isDana;
+  paymentProofInput.required=isDana;
+});
 loadPackages().then(() => {
   cards.replaceChildren();
   select.innerHTML = '<option value="">-- Pilih paket --</option>';
@@ -208,6 +226,11 @@ const waWindow=window.open("about:blank","_blank");
 const p=getSelectedPackage();
 if(!p){if(waWindow)waWindow.close();alert(select.value==="custom" ? "Masukkan durasi 1 sampai 168 jam." : "Pilih paket terlebih dahulu.");return;}
 const data={name:document.getElementById("name").value.trim(),wa:document.getElementById("wa").value.trim(),date:document.getElementById("date").value,time:document.getElementById("time").value,payment:document.getElementById("payment").value,platform:document.getElementById("platform").value,notes:document.getElementById("notes").value.trim()};
+const proofFile=paymentProofInput.files[0]||null;
+if(data.payment==="DANA"){
+  if(!proofFile){if(waWindow)waWindow.close();alert("Silakan unggah bukti pembayaran DANA terlebih dahulu.");return;}
+  if(proofFile.size>5*1024*1024){if(waWindow)waWindow.close();alert("Ukuran bukti pembayaran maksimal 5 MB.");return;}
+}
 let finalPrice=p.price;
 if(appliedPromo){
   const {error}=await supabase.from("promo_redemptions").insert({promo_id:appliedPromo.id});
@@ -216,10 +239,22 @@ if(appliedPromo){
 }
 const orderId="PIXEL-"+Date.now().toString().slice(-8);
 const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
-const message=["HALO PIXELGTPS, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
+const message=["HALO PIXELGTPS, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,...(data.payment==="DANA"?["Nomor tujuan DANA: 6285716937359","Bukti pembayaran: terlampir"]:[]),"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi pesanan dan pembayaran."].join("\n");
 document.getElementById("lookupId").value=orderId;renderStatus(orderId);
-const whatsappUrl="https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message);
-if(waWindow)waWindow.location.href=whatsappUrl;else window.location.href=whatsappUrl;
+if(data.payment==="DANA" && proofFile && navigator.canShare && navigator.canShare({files:[proofFile]}) && navigator.share){
+  try{
+    if(waWindow)waWindow.close();
+    await navigator.share({title:"Bukti pembayaran PIXELGTPS",text:message,files:[proofFile]});
+  }catch(shareError){
+    if(shareError.name!=="AbortError"){
+      const whatsappUrl="https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message+"\n\nSilakan lampirkan file bukti pembayaran yang sudah dipilih pada chat WhatsApp ini.");
+      window.location.href=whatsappUrl;
+    }
+  }
+}else{
+  const whatsappUrl="https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message+(data.payment==="DANA"?"\n\nSilakan lampirkan file bukti pembayaran yang sudah dipilih pada chat WhatsApp ini.":""));
+  if(waWindow)waWindow.location.href=whatsappUrl;else window.location.href=whatsappUrl;
+}
 });
 function renderStatus(id){const result=document.getElementById("statusResult");const order=getOrders().find(o=>o.id.toLowerCase()===id.trim().toLowerCase());if(!order){result.innerHTML='<div class="statusline">Pesanan tidak ditemukan pada browser ini. Pastikan ID benar atau hubungi admin.</div>';return}
 result.innerHTML=`<div class="statusline"><strong>${order.id}</strong><p>${order.package} — ${rupiah(order.price)}</p><p>Jadwal: ${order.date} pukul ${order.time}</p><span class="status">${order.status}</span></div>`}
