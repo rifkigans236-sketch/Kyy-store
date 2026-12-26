@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    {
+      "source": "/pixel-developer",
+      "destination": "/404",
+      "permanent": false
+    },
+    {
+      "source": "/pixel-developer/:path*",
+      "destination": "/404",
+      "permanent": false
+    },
+    {
+      "source": "/developer.html",
+      "destination": "/404",
+      "permanent": false
+    },
+    {
+      "source": "/developer.js",
+      "destination": "/404",
+      "permanent": false
+    }
+  ]
+}
