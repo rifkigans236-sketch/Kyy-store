@@ -18,7 +18,7 @@ export async function developerLogin(email, password) {
 
   if (adminError || !admin) {
     await supabase.auth.signOut();
-    throw new Error("Akun ini bukan Developer KYY STORE.");
+    throw new Error("Akun ini bukan Developer PIXELGTPS.");
   }
 
   return data.user;
