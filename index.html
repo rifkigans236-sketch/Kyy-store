@@ -51,7 +51,7 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <p class="hint">Ulasan pada versi ini disimpan di browser/perangkat pengirim. Agar semua pengunjung dapat melihat ulasan yang sama, hubungkan ke database/backend dan tambahkan moderasi.</p>
 <div id="reviewList" style="margin-top:20px"></div>
 </div></section>
-<section id="promo" class="wrap"><div class="heading"><h2>Promo dan Diskon</h2><p>Informasi promo resmi dari KYY STORE.</p></div><div class="tile promo"><span class="tag">Info promo</span><h3>Promo segera hadir</h3><p>Belum ada promo aktif yang dikonfirmasi. Hubungi admin untuk menanyakan penawaran terbaru.</p></div></section>
+<section id="promo" class="wrap"><div class="heading"><h2>Tukar Kode Promo</h2><p>Masukkan kode promo untuk mendapatkan potongan harga.</p></div><div class="panel"><div class="field"><label for="promoInput">Kode promo</label><input id="promoInput" maxlength="40" placeholder="Contoh: KYYHEMAT"></div><button class="btn" type="button" id="applyPromo" style="margin-top:12px">Gunakan Promo</button><div id="promoResult" class="statusline" aria-live="polite">Belum ada kode promo yang digunakan.</div><p class="hint">Promo mengikuti masa berlaku dan kuota penukaran yang ditetapkan KYY STORE.</p></div></section>
 <section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin KYY STORE</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
 <section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Panel demo untuk memeriksa data order lokal.</p></div><div class="panel">
 <div class="warning"><strong>Login developer memerlukan backend.</strong> Form di bawah ini hanya tampilan antarmuka dan tidak memverifikasi akun. Jangan masukkan password sungguhan sampai autentikasi server-side dikonfigurasi. Jangan menyimpan password di HTML atau JavaScript.</div>
@@ -68,6 +68,7 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 import { supabase } from "./supabase-client.js";
 const ADMIN_WHATSAPP="6285716937359";
 let packages = [];
+let appliedPromo = null;
 
 async function loadPackages() {
   const { data, error } = await supabase
@@ -129,13 +130,41 @@ loadPackages().then(() => {
   cards.textContent = "Gagal memuat paket. Silakan hubungi admin.";
 });
 cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
+document.getElementById("applyPromo").addEventListener("click",async()=>{
+  const code=document.getElementById("promoInput").value.trim().toUpperCase();
+  const result=document.getElementById("promoResult");
+  appliedPromo=null;
+  if(!code){result.textContent="Masukkan kode promo terlebih dahulu.";return;}
+  result.textContent="Memeriksa kode promo...";
+  try{
+    const {data,error}=await supabase.from("promos")
+      .select("id,code,description,discount_percent,starts_at,ends_at,is_active,max_redemptions,redeemed_count")
+      .eq("code",code).eq("is_active",true).maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error("Kode promo tidak ditemukan atau tidak aktif.");
+    const now=Date.now();
+    if(data.starts_at && new Date(data.starts_at).getTime()>now) throw new Error("Promo belum mulai berlaku.");
+    if(data.ends_at && new Date(data.ends_at).getTime()<now) throw new Error("Masa berlaku promo sudah berakhir.");
+    if(data.max_redemptions!==null && data.redeemed_count>=data.max_redemptions) throw new Error("Kuota penukaran promo sudah habis.");
+    appliedPromo=data;
+    result.textContent="Promo "+data.code+" berhasil dipilih: diskon "+data.discount_percent+"%. Diskon akan dikunci saat order dikirim.";
+  }catch(error){result.textContent=error.message||"Gagal memeriksa promo.";}
+});
 document.getElementById("year").textContent=new Date().getFullYear();
-document.getElementById("orderForm").addEventListener("submit",e=>{
-e.preventDefault();const idx=Number(select.value),p=packages[idx];if(!p){alert("Pilih paket terlebih dahulu.");return}
+document.getElementById("orderForm").addEventListener("submit",async e=>{
+e.preventDefault();
+const idx=Number(select.value),p=packages[idx];
+if(!p){alert("Pilih paket terlebih dahulu.");return;}
 const data={name:document.getElementById("name").value.trim(),wa:document.getElementById("wa").value.trim(),date:document.getElementById("date").value,time:document.getElementById("time").value,payment:document.getElementById("payment").value,platform:document.getElementById("platform").value,notes:document.getElementById("notes").value.trim()};
+let finalPrice=p.price;
+if(appliedPromo){
+  const {error}=await supabase.from("promo_redemptions").insert({promo_id:appliedPromo.id});
+  if(error){appliedPromo=null;document.getElementById("promoResult").textContent=error.message||"Kuota promo tidak tersedia. Silakan periksa kembali.";alert("Promo gagal digunakan. Order belum dikirim.");return;}
+  finalPrice=Math.round(p.price*(100-appliedPromo.discount_percent)/100);
+}
 const orderId="KYY-"+Date.now().toString().slice(-8);
-const orders=getOrders();orders.push({id:orderId,package:p.name,price:p.price,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
-const message=["HALO KYY STORE, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga: "+rupiah(p.price),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
+const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
+const message=["HALO KYY STORE, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
 document.getElementById("lookupId").value=orderId;renderStatus(orderId);
 window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
 });
