@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#240707">
-<meta name="description" content="EXOTICGTPS — layanan Live Brand Ambassador. Pilih paket dan pesan dengan mudah.">
-<title>EXOTICGTPS — Live Brand Ambassador</title>
+<meta name="description" content="PIXELGTPS — layanan Live Brand Ambassador. Pilih paket dan pesan dengan mudah.">
+<title>PIXELGTPS — Live Brand Ambassador</title>
 <style>
 :root{--bg:#160606;--panel:#260b0b;--panel2:#321010;--purple:#ef4444;--pink:#f87171;--text:#f8f4ff;--muted:#b9acc9;--line:#4c1515;--good:#86efac;--warn:#fcd34d}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#450a0a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -22,7 +22,7 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <a href="#paket">Harga</a><a href="#order">Order</a><a href="#status">Cek Status</a><a href="#testimoni">Testimoni</a><a href="#promo">Promo</a><a href="#kontak">Kontak</a><a href="#developer">Developer</a>
 </nav></div></header>
 <main>
-<section id="beranda" class="wrap hero"><div class="eyebrow">Live Brand Ambassador</div><h1>Make Your Live<br>Stand Out.</h1><p>Butuh Brand Ambassador untuk menemani live kamu? Pilih durasi, isi detail pesanan, lalu kirim order ke admin EXOTICGTPS.</p><a class="btn" href="#paket">Lihat Paket</a></section>
+<section id="beranda" class="wrap hero"><div class="eyebrow">Live Brand Ambassador</div><h1>Make Your Live<br>Stand Out.</h1><p>Butuh Brand Ambassador untuk menemani live kamu? Pilih durasi, isi detail pesanan, lalu kirim order ke admin PIXELGTPS.</p><a class="btn" href="#paket">Lihat Paket</a></section>
 <section id="paket" class="wrap"><div class="heading"><h2>Daftar Paket</h2><p>Pilih durasi live sesuai kebutuhanmu.</p></div><div class="grid" id="packages"></div></section>
 <section id="order" class="wrap"><div class="heading"><h2>Form Pemesanan</h2><p>Lengkapi data berikut dengan benar.</p></div><div class="panel">
 <form id="orderForm"><div class="formgrid">
@@ -40,9 +40,9 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <button class="btn submit" type="submit">Kirim Order ke WhatsApp</button></form>
 </div></section>
 <section id="status" class="wrap"><div class="heading"><h2>Cek Status Pesanan</h2><p>Masukkan ID order yang kamu dapat setelah mengirim pesanan.</p></div><div class="panel">
-<div class="field"><label for="lookupId">ID Pesanan</label><input id="lookupId" placeholder="Contoh: EXOTIC-12345678"></div><button class="btn" id="checkStatus" style="margin-top:12px">Cek Status</button><div id="statusResult" aria-live="polite"></div>
+<div class="field"><label for="lookupId">ID Pesanan</label><input id="lookupId" placeholder="Contoh: PIXEL-12345678"></div><button class="btn" id="checkStatus" style="margin-top:12px">Cek Status</button><div id="statusResult" aria-live="polite"></div>
 <p class="hint">Catatan: versi demo ini hanya dapat membaca pesanan yang tersimpan di browser/perangkat yang sama. Status lintas perangkat memerlukan database/backend.</p></div></section>
-<section id="testimoni" class="wrap"><div class="heading"><h2>Rating & Testimoni Pelanggan</h2><p>Bagikan pengalamanmu menggunakan layanan EXOTICGTPS.</p></div><div class="panel">
+<section id="testimoni" class="wrap"><div class="heading"><h2>Rating & Testimoni Pelanggan</h2><p>Bagikan pengalamanmu menggunakan layanan PIXELGTPS.</p></div><div class="panel">
 <form id="reviewForm"><div class="formgrid">
 <div class="field"><label for="reviewName">Nama / nickname</label><input id="reviewName" required maxlength="40" placeholder="Nama atau nickname"></div>
 <div class="field"><label for="reviewStars">Rating bintang</label><select id="reviewStars" required><option value="">Pilih rating</option><option value="5">★★★★★ — 5/5</option><option value="4">★★★★☆ — 4/5</option><option value="3">★★★☆☆ — 3/5</option><option value="2">★★☆☆☆ — 2/5</option><option value="1">★☆☆☆☆ — 1/5</option></select></div>
@@ -51,11 +51,11 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <p class="hint">Ulasan pada versi ini disimpan di browser/perangkat pengirim. Agar semua pengunjung dapat melihat ulasan yang sama, hubungkan ke database/backend dan tambahkan moderasi.</p>
 <div id="reviewList" style="margin-top:20px"></div>
 </div></section>
-<section id="promo" class="wrap"><div class="heading"><h2>Tukar Kode Promo</h2><p>Masukkan kode promo untuk mendapatkan potongan harga.</p></div><div class="panel"><div class="field"><label for="promoInput">Kode promo</label><input id="promoInput" maxlength="40" placeholder="Contoh: KYYHEMAT"></div><button class="btn" type="button" id="applyPromo" style="margin-top:12px">Gunakan Promo</button><div id="promoResult" class="statusline" aria-live="polite">Belum ada kode promo yang digunakan.</div><p class="hint">Promo mengikuti masa berlaku dan kuota penukaran yang ditetapkan EXOTICGTPS.</p></div></section>
-<section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin EXOTICGTPS</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
+<section id="promo" class="wrap"><div class="heading"><h2>Tukar Kode Promo</h2><p>Masukkan kode promo untuk mendapatkan potongan harga.</p></div><div class="panel"><div class="field"><label for="promoInput">Kode promo</label><input id="promoInput" maxlength="40" placeholder="Contoh: PIXELHEMAT"></div><button class="btn" type="button" id="applyPromo" style="margin-top:12px">Gunakan Promo</button><div id="promoResult" class="statusline" aria-live="polite">Belum ada kode promo yang digunakan.</div><p class="hint">Promo mengikuti masa berlaku dan kuota penukaran yang ditetapkan PIXELGTPS.</p></div></section>
+<section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin PIXELGTPS</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
 <section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Kelola paket, promo, masa berlaku, dan kuota penukaran.</p></div><div class="panel"><p>Dashboard developer menggunakan login Supabase yang terverifikasi.</p><a class="btn" href="./developer.html">Buka Dashboard Developer</a></div></section>
 </main>
-<footer class="footer">© <span id="year"></span> EXOTICGTPS. All rights reserved.</footer>
+<footer class="footer">© <span id="year"></span> PIXELGTPS. All rights reserved.</footer>
 <script type="module">
 import { supabase } from "./supabase-client.js";
 const ADMIN_WHATSAPP="6285716937359";
@@ -155,9 +155,9 @@ if(appliedPromo){
   if(error){if(waWindow)waWindow.close();appliedPromo=null;document.getElementById("promoResult").textContent=error.message||"Kuota promo tidak tersedia. Silakan periksa kembali.";alert("Promo gagal digunakan. Order belum dikirim.");return;}
   finalPrice=Math.round(p.price*(100-appliedPromo.discount_percent)/100);
 }
-const orderId="EXOTIC-"+Date.now().toString().slice(-8);
+const orderId="PIXEL-"+Date.now().toString().slice(-8);
 const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
-const message=["HALO EXOTICGTPS, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
+const message=["HALO PIXELGTPS, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
 document.getElementById("lookupId").value=orderId;renderStatus(orderId);
 const whatsappUrl="https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message);
 if(waWindow)waWindow.location.href=whatsappUrl;else window.location.href=whatsappUrl;
