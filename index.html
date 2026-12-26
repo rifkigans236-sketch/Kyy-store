@@ -90,7 +90,45 @@ const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",m
 const getOrders=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return[]}};
 const saveOrders=orders=>localStorage.setItem(STORE_KEY,JSON.stringify(orders));
 const cards=document.getElementById("packages"),select=document.getElementById("package");
-packages.forEach((p,i)=>{const card=document.createElement("article");card.className="package";card.innerHTML=`<small>LIVE BRAND AMBASSADOR</small><h3>${p.name}</h3><div class="price">${rupiah(p.price)}</div><button type="button" data-index="${i}">Pilih Paket</button>`;cards.appendChild(card);const opt=document.createElement("option");opt.value=String(i);opt.textContent=`${p.name} — ${rupiah(p.price)}`;select.appendChild(opt)});
+loadPackages().then(() => {
+  cards.replaceChildren();
+  select.innerHTML = '<option value="">-- Pilih paket --</option>';
+
+  packages.forEach((p, i) => {
+    const card = document.createElement("article");
+    card.className = "package";
+
+    const small = document.createElement("small");
+    small.textContent = "LIVE BRAND AMBASSADOR";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = rupiah(p.price);
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.index = String(i);
+    button.textContent = "Pilih Paket";
+
+    card.append(small, title, price, button);
+    cards.appendChild(card);
+
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = `${p.name} — ${rupiah(p.price)}`;
+    select.appendChild(opt);
+  });
+
+  if (packages.length === 0) {
+    cards.textContent = "Belum ada paket aktif.";
+  }
+}).catch(error => {
+  console.error("Gagal memuat paket:", error);
+  cards.textContent = "Gagal memuat paket. Silakan hubungi admin.";
+});
 cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
 document.getElementById("year").textContent=new Date().getFullYear();
 document.getElementById("orderForm").addEventListener("submit",e=>{
