@@ -87,6 +87,14 @@
       color: #fca5a5;
       font-size: 13px;
     }
+
+    .notification-list { display:grid; gap:10px; }
+    .notification-item { padding:12px; border:1px solid #7f1d1d; border-radius:10px; background:#180606; cursor:pointer; }
+    .notification-item.unread { border-color:#f87171; background:#351010; }
+    .notification-item p { margin:5px 0; }
+    .notification-count { display:inline-block; min-width:24px; padding:3px 8px; border-radius:99px; background:#b91c1c; color:white; font-weight:bold; text-align:center; }
+    .notification-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .notification-actions button { width:auto; flex:1; }
   </style>
 </head>
 
@@ -124,6 +132,18 @@
       <p>Anda berhasil masuk ke Dashboard Developer.</p>
       <button id="refreshBtn" class="success">Muat Ulang Data</button>
       <button id="logoutBtn" class="danger">Logout</button>
+    </section>
+
+    <section class="panel" aria-live="polite">
+      <h2>Notifikasi Pesanan Baru <span id="notificationCount" class="notification-count">0</span></h2>
+      <p class="muted">Pemberitahuan muncul langsung saat pesanan baru masuk selama dashboard terbuka.</p>
+      <div class="notification-actions">
+        <button id="enableBrowserNotifications" class="success" type="button">Aktifkan Notifikasi Browser</button>
+        <button id="markNotificationsRead" type="button">Tandai Semua Dibaca</button>
+      </div>
+      <div id="orderNotifications" class="notification-list">
+        <p class="muted">Belum ada notifikasi baru.</p>
+      </div>
     </section>
 
     <section class="panel">
@@ -192,6 +212,138 @@
     })[char]);
   }
 
+  const NOTIFICATION_KEY = "pixelgtps_order_notifications_v1";
+  const READ_NOTIFICATION_KEY = "pixelgtps_read_order_notifications_v1";
+  let orderNotifications = [];
+  let readNotificationCodes = new Set();
+  let orderNotificationChannel = null;
+
+  try {
+    orderNotifications = JSON.parse(localStorage.getItem(NOTIFICATION_KEY) || "[]");
+    readNotificationCodes = new Set(JSON.parse(localStorage.getItem(READ_NOTIFICATION_KEY) || "[]"));
+  } catch {
+    orderNotifications = [];
+    readNotificationCodes = new Set();
+  }
+
+  function saveNotifications() {
+    localStorage.setItem(NOTIFICATION_KEY, JSON.stringify(orderNotifications.slice(0, 30)));
+    localStorage.setItem(READ_NOTIFICATION_KEY, JSON.stringify([...readNotificationCodes]));
+  }
+
+  function renderOrderNotifications() {
+    const box = $("orderNotifications");
+    const unread = orderNotifications.filter(item => !readNotificationCodes.has(item.order_code)).length;
+    $("notificationCount").textContent = String(unread);
+    if (!orderNotifications.length) {
+      box.innerHTML = '<p class="muted">Belum ada notifikasi baru.</p>';
+      return;
+    }
+    box.innerHTML = orderNotifications.map(item => {
+      const isUnread = !readNotificationCodes.has(item.order_code);
+      return `
+        <article class="notification-item ${isUnread ? "unread" : ""}" data-notification-order="${escapeHtml(item.order_code)}">
+          <b>${isUnread ? "● Pesanan baru" : "Pesanan"}</b>
+          <p>${escapeHtml(item.order_code)} — ${escapeHtml(item.customer_name)}</p>
+          <p>${escapeHtml(item.package_name)} | Rp ${Number(item.amount).toLocaleString("id-ID")}</p>
+          <span class="muted">${item.created_at ? new Date(item.created_at).toLocaleString("id-ID") : ""}</span>
+        </article>
+      `;
+    }).join("");
+  }
+
+  function playOrderAlert() {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 880;
+      gain.gain.setValueAtTime(0.12, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.35);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.35);
+      oscillator.onended = () => context.close();
+    } catch (error) {
+      console.warn("Suara notifikasi tidak dapat diputar:", error);
+    }
+  }
+
+  function startOrderNotifications() {
+    if (orderNotificationChannel) return;
+    renderOrderNotifications();
+    orderNotificationChannel = supabase
+      .channel("pixelgtps-new-orders")
+      .on("postgres_changes", {
+        event: "INSERT",
+        schema: "public",
+        table: "pixel_orders"
+      }, payload => {
+        const order = payload.new;
+        if (!order || !order.order_code) return;
+        if (orderNotifications.some(item => item.order_code === order.order_code)) return;
+        orderNotifications.unshift({
+          order_code: order.order_code,
+          customer_name: order.customer_name,
+          package_name: order.package_name,
+          amount: order.amount,
+          created_at: order.created_at
+        });
+        orderNotifications = orderNotifications.slice(0, 30);
+        saveNotifications();
+        renderOrderNotifications();
+        playOrderAlert();
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification("Pesanan baru PIXELGTPS", {
+            body: order.order_code + " — " + order.customer_name + " (" + order.package_name + ")"
+          });
+        }
+        refresh().catch(error => console.error("Gagal memperbarui daftar order:", error));
+      })
+      .subscribe(status => {
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn("Koneksi notifikasi realtime:", status);
+        }
+      });
+  }
+
+  $("enableBrowserNotifications").addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      alert("Browser ini belum mendukung notifikasi desktop.");
+      return;
+    }
+    const permission = Notification.permission === "default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    $("enableBrowserNotifications").textContent =
+      permission === "granted" ? "Notifikasi Browser Aktif" : "Izin Notifikasi Belum Diberikan";
+    if (permission === "granted") {
+      new Notification("PIXELGTPS", { body: "Notifikasi pesanan baru sudah aktif." });
+    }
+  });
+
+  $("markNotificationsRead").addEventListener("click", () => {
+    orderNotifications.forEach(item => readNotificationCodes.add(item.order_code));
+    saveNotifications();
+    renderOrderNotifications();
+  });
+
+  $("orderNotifications").addEventListener("click", async event => {
+    const item = event.target.closest("[data-notification-order]");
+    if (!item) return;
+    const code = item.dataset.notificationOrder;
+    readNotificationCodes.add(code);
+    saveNotifications();
+    renderOrderNotifications();
+    await refresh();
+    const orderCard = document.querySelector('[data-order-card="' + CSS.escape(code) + '"]');
+    if (orderCard) orderCard.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   async function refresh() {
     $("packageMessage").textContent = "Memuat paket...";
     $("promoMessage").textContent = "Memuat promo...";
@@ -231,7 +383,7 @@
     `).join("");
 
     $("paymentOrders").innerHTML = orders.length ? orders.map(item => `
-      <div class="item">
+      <div class="item" data-order-card="${escapeHtml(item.order_code)}">
         <b>${escapeHtml(item.order_code)} — ${escapeHtml(item.customer_name)}</b>
         <p>${escapeHtml(item.package_name)} | Rp ${Number(item.amount).toLocaleString("id-ID")}</p>
         <p>WhatsApp: ${escapeHtml(item.whatsapp)} | Pembayaran: ${escapeHtml(item.payment_method)}</p>
@@ -279,6 +431,7 @@
       $("login").classList.add("hidden");
       $("dashboard").classList.remove("hidden");
       await refresh();
+      startOrderNotifications();
 
     } catch (error) {
       showError("message", error);
@@ -468,6 +621,7 @@
         $("login").classList.add("hidden");
         $("dashboard").classList.remove("hidden");
         await refresh();
+        startOrderNotifications();
       } else {
         await supabase.auth.signOut();
       }
