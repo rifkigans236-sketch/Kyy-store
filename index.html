@@ -67,12 +67,23 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <script type="module">
 import { supabase } from "./supabase-client.js";
 const ADMIN_WHATSAPP="6285716937359";
-const packages=[
-{name:"Paket 1 Jam",price:8000},
-{name:"Paket 2 Jam",price:15000},
-{name:"Paket 3 Jam",price:20000},
-{name:"Paket 4 Jam",price:25000},
-{name:"Paket 5 Jam",price:30000}
+let packages = [];
+
+async function loadPackages() {
+  const { data, error } = await supabase
+    .from("packages")
+    .select("id,name,price")
+    .eq("is_active", true)
+    .order("id");
+
+  if (error) throw error;
+
+  packages = (data || []).map(p => ({
+    id: p.id,
+    name: p.name,
+    price: Number(p.price)
+  }));
+}
 ];
 const STORE_KEY="kyy_store_demo_orders_v1";
 const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n);
