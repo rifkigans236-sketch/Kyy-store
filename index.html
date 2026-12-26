@@ -19,7 +19,7 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <body>
 <header class="top"><div class="wrap topinner"><a class="logo" href="#beranda" style="text-decoration:none">PIXEL<span>GTPS</span></a>
 <nav aria-label="Navigasi utama">
-<a href="#paket">Harga</a><a href="#order">Order</a><a href="#status">Cek Status</a><a href="#testimoni">Testimoni</a><a href="#promo">Promo</a><a href="#kontak">Kontak</a><a href="#developer">Developer</a>
+<a href="#paket">Harga</a><a href="#order">Order</a><a href="#status">Cek Status</a><a href="#testimoni">Testimoni</a><a href="#promo">Promo</a><a href="#kontak">Kontak</a><a href="#donasi">Donasi</a>
 </nav></div></header>
 <main>
 <section id="beranda" class="wrap hero"><div class="eyebrow">Live Brand Ambassador</div><h1>Make Your Live<br>Stand Out.</h1><p>Butuh Brand Ambassador untuk menemani live kamu? Pilih durasi, isi detail pesanan, lalu kirim order ke admin PIXELGTPS.</p><a class="btn" href="#paket">Lihat Paket</a></section>
@@ -74,7 +74,18 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 </div></section>
 <section id="promo" class="wrap"><div class="heading"><h2>Tukar Kode Promo</h2><p>Masukkan kode promo untuk mendapatkan potongan harga.</p></div><div class="panel"><div class="field"><label for="promoInput">Kode promo</label><input id="promoInput" maxlength="40" placeholder="Contoh: PIXELHEMAT"></div><button class="btn" type="button" id="applyPromo" style="margin-top:12px">Gunakan Promo</button><div id="promoResult" class="statusline" aria-live="polite">Belum ada kode promo yang digunakan.</div><p class="hint">Promo mengikuti masa berlaku dan kuota penukaran yang ditetapkan PIXELGTPS.</p></div></section>
 <section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin PIXELGTPS</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
-<section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Kelola paket, promo, masa berlaku, dan kuota penukaran.</p></div><div class="panel"><p>Dashboard developer menggunakan login Supabase yang terverifikasi.</p><a class="btn" href="./developer.html">Buka Dashboard Developer</a></div></section>
+<section id="donasi" class="wrap">
+  <div class="heading"><h2>Dukung PIXELGTPS</h2><p>Donasi bersifat sukarela untuk membantu pengembangan layanan.</p></div>
+  <div class="panel">
+    <div class="paybox">
+      <h3>Donasi melalui e-wallet</h3>
+      <p>DANA, GoPay, atau OVO</p>
+      <p style="font-size:1.25rem;color:var(--good)"><strong id="donationNumber">6285716937359</strong></p>
+      <button class="btn small" type="button" id="copyDonationNumber">Salin nomor donasi</button>
+      <p class="hint">Pastikan nama penerima benar sebelum mengirim donasi. Donasi sepenuhnya sukarela.</p>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="footer">© <span id="year"></span> PIXELGTPS. All rights reserved.</footer>
 <script type="module">
@@ -339,7 +350,17 @@ function getReviews(){try{return JSON.parse(localStorage.getItem(REVIEW_KEY)||"[
 function renderReviews(){const box=document.getElementById("reviewList"),reviews=getReviews().slice().reverse();if(!reviews.length){box.innerHTML='<div class="empty">Belum ada ulasan. Jadilah pelanggan pertama yang memberikan rating.</div>';return}
 box.innerHTML=reviews.map(r=>`<article class="tile" style="margin-top:10px"><div class="row"><strong>${escapeText(r.name)}</strong><span style="color:#fcd34d">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)} (${r.stars}/5)</span></div><p style="margin-top:8px">${escapeText(r.comment)}</p><div class="hint">${new Date(r.createdAt).toLocaleDateString("id-ID")}</div></article>`).join("")}
 function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.getElementById("reviewForm").addEventListener("submit",e=>{e.preventDefault();const reviews=getReviews();reviews.push({name:document.getElementById("reviewName").value.trim(),stars:Number(document.getElementById("reviewStars").value),comment:document.getElementById("reviewComment").value.trim(),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews));e.target.reset();renderReviews();alert("Terima kasih! Ulasan tersimpan pada perangkat ini.")});
+document.getElementById("reviewForm").addEventListener("submit",e=>{e.preventDefault();const reviews=getReviews();reviews.push({name:document.getElementById("reviewName").value.trim(),stars:Number(document.getElementById("reviewStars").value),comment:document.getElementById("reviewComment").value.trim(),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews));e.target.reset();document.getElementById("copyDonationNumber")?.addEventListener("click", async () => {
+  const number = document.getElementById("donationNumber").textContent.trim();
+  try {
+    await navigator.clipboard.writeText(number);
+    alert("Nomor donasi berhasil disalin.");
+  } catch {
+    alert("Nomor donasi: " + number);
+  }
+});
+
+renderReviews();alert("Terima kasih! Ulasan tersimpan pada perangkat ini.")});
 
 renderReviews();
 
