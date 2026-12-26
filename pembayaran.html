@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#071a2e">
+<meta name="description" content="Halaman pembayaran PIXELGTPS.">
+<title>Pembayaran — PIXELGTPS</title>
+<style>
+:root{--bg:#061426;--panel:#0b2340;--line:#1e3a5f;--text:#f8f4ff;--muted:#a9c2df;--blue:#3b82f6}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#0c2a4a 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}.wrap{width:min(760px,92%);margin:auto}.top{border-bottom:1px solid var(--line);background:#061426eF}.nav{padding:16px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.logo{font-weight:950;letter-spacing:2px;text-decoration:none;color:white}.logo span{color:#60a5fa}.back{color:#bfdbfe;text-decoration:none}.hero{text-align:center;padding:58px 0 24px}.eyebrow{color:#93c5fd;text-transform:uppercase;letter-spacing:3px;font-size:.75rem;font-weight:800}.hero h1{font-size:clamp(2.2rem,7vw,3.5rem);line-height:1.1;margin:12px 0}.muted{color:var(--muted)}.panel{background:linear-gradient(150deg,#102b4b,#0b2340);border:1px solid var(--line);border-radius:18px;padding:24px;margin:18px 0}.status{display:inline-block;border-radius:99px;padding:5px 11px;background:#49351a;color:#fde68a;font-size:.82rem;font-weight:800}.method{padding:15px 0;border-bottom:1px solid var(--line)}.method:last-child{border:0}.method h3{margin:0 0 4px}.btn{display:inline-block;background:linear-gradient(100deg,#3b82f6,#2563eb);color:white;border-radius:11px;padding:12px 18px;text-decoration:none;font-weight:800;margin-top:12px}.note{border:1px solid #73551c;background:#2b2110;color:#fde68a;border-radius:12px;padding:13px;font-size:.9rem}.footer{text-align:center;color:var(--muted);padding:26px 0 40px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap nav"><a class="logo" href="/">PIXEL<span>GTPS</span></a><a class="back" href="/">← Kembali ke beranda</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">PIXELGTPS • CHECKOUT</div><h1>Halaman Pembayaran</h1><p class="muted">Pilih pesanan melalui halaman utama. Informasi pembayaran akan tersedia di halaman ini.</p></section>
+<section class="panel">
+<span class="status">Gateway belum diaktifkan</span>
+<h2>Pembayaran otomatis sedang disiapkan</h2>
+<p class="muted">PIXELGTPS sedang menyiapkan integrasi payment gateway. Setelah akun merchant terhubung, pelanggan dapat membayar langsung dan status pesanan akan diperbarui otomatis tanpa mengirim foto bukti transfer.</p>
+<div class="method"><h3>QRIS</h3><p class="muted">Pembayaran QRIS akan ditampilkan melalui halaman pembayaran resmi setelah gateway aktif.</p></div>
+<div class="method"><h3>DANA, GoPay, dan OVO</h3><p class="muted">Pilihan e-wallet akan ditampilkan melalui gateway setelah integrasi selesai.</p></div>
+<div class="note">Jangan mengirim pembayaran ke rekening atau nomor yang tidak ditampilkan melalui instruksi resmi PIXELGTPS. Saat ini halaman ini belum menerima pembayaran dan tidak boleh dianggap sebagai konfirmasi transaksi.</div>
+<a class="btn" href="/#order">Buat Pesanan</a>
+</section>
+</main>
+<footer class="footer">© <span id="year"></span> PIXELGTPS. All rights reserved.</footer>
+<script>document.getElementById("year").textContent=new Date().getFullYear();</script>
+</body>
+</html>
