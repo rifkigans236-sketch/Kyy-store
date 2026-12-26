@@ -53,15 +53,7 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 </div></section>
 <section id="promo" class="wrap"><div class="heading"><h2>Tukar Kode Promo</h2><p>Masukkan kode promo untuk mendapatkan potongan harga.</p></div><div class="panel"><div class="field"><label for="promoInput">Kode promo</label><input id="promoInput" maxlength="40" placeholder="Contoh: KYYHEMAT"></div><button class="btn" type="button" id="applyPromo" style="margin-top:12px">Gunakan Promo</button><div id="promoResult" class="statusline" aria-live="polite">Belum ada kode promo yang digunakan.</div><p class="hint">Promo mengikuti masa berlaku dan kuota penukaran yang ditetapkan KYY STORE.</p></div></section>
 <section id="kontak" class="wrap"><div class="heading"><h2>Kontak Admin</h2><p>Hubungi admin untuk pertanyaan, jadwal, dan konfirmasi order.</p></div><div class="panel"><div class="row"><div><strong>WhatsApp Admin KYY STORE</strong><div class="muted">6285716937359</div></div><a class="btn" id="contactAdmin" href="https://wa.me/6285716937359" target="_blank" rel="noopener">Chat Admin</a></div></div></section>
-<section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Panel demo untuk memeriksa data order lokal.</p></div><div class="panel">
-<div class="warning"><strong>Login developer memerlukan backend.</strong> Form di bawah ini hanya tampilan antarmuka dan tidak memverifikasi akun. Jangan masukkan password sungguhan sampai autentikasi server-side dikonfigurasi. Jangan menyimpan password di HTML atau JavaScript.</div>
-<form id="developerLogin"><div class="formgrid">
-<div class="field"><label for="devNick">Nickname developer</label><input id="devNick" autocomplete="username" placeholder="Nickname developer" required></div>
-<div class="field"><label for="devPassword">Password</label><input id="devPassword" type="password" autocomplete="current-password" placeholder="Password developer" required></div>
-</div><button class="btn secondary" type="submit" style="margin-top:12px">Masuk (belum aktif)</button><p id="loginMessage" class="hint" aria-live="polite"></p></form>
-<div class="row"><strong>Pesanan tersimpan di perangkat ini</strong><button class="btn secondary small" id="refreshAdmin">Muat ulang</button></div>
-<div id="adminOrders" style="margin-top:14px"></div>
-</div></section>
+<section id="developer" class="wrap"><div class="heading"><h2>Dashboard Developer</h2><p>Kelola paket, promo, masa berlaku, dan kuota penukaran.</p></div><div class="panel"><p>Dashboard developer menggunakan login Supabase yang terverifikasi.</p><a class="btn" href="./developer.html">Buka Dashboard Developer</a></div></section>
 </main>
 <footer class="footer">© <span id="year"></span> KYY STORE. All rights reserved.</footer>
 <script type="module">
@@ -153,20 +145,22 @@ document.getElementById("applyPromo").addEventListener("click",async()=>{
 document.getElementById("year").textContent=new Date().getFullYear();
 document.getElementById("orderForm").addEventListener("submit",async e=>{
 e.preventDefault();
+const waWindow=window.open("about:blank","_blank");
 const idx=Number(select.value),p=packages[idx];
-if(!p){alert("Pilih paket terlebih dahulu.");return;}
+if(!p){if(waWindow)waWindow.close();alert("Pilih paket terlebih dahulu.");return;}
 const data={name:document.getElementById("name").value.trim(),wa:document.getElementById("wa").value.trim(),date:document.getElementById("date").value,time:document.getElementById("time").value,payment:document.getElementById("payment").value,platform:document.getElementById("platform").value,notes:document.getElementById("notes").value.trim()};
 let finalPrice=p.price;
 if(appliedPromo){
   const {error}=await supabase.from("promo_redemptions").insert({promo_id:appliedPromo.id});
-  if(error){appliedPromo=null;document.getElementById("promoResult").textContent=error.message||"Kuota promo tidak tersedia. Silakan periksa kembali.";alert("Promo gagal digunakan. Order belum dikirim.");return;}
+  if(error){if(waWindow)waWindow.close();appliedPromo=null;document.getElementById("promoResult").textContent=error.message||"Kuota promo tidak tersedia. Silakan periksa kembali.";alert("Promo gagal digunakan. Order belum dikirim.");return;}
   finalPrice=Math.round(p.price*(100-appliedPromo.discount_percent)/100);
 }
 const orderId="KYY-"+Date.now().toString().slice(-8);
 const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
 const message=["HALO KYY STORE, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi ketersediaan jadwal dan instruksi pembayaran."].join("\n");
 document.getElementById("lookupId").value=orderId;renderStatus(orderId);
-window.open("https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message),"_blank","noopener");
+const whatsappUrl="https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(message);
+if(waWindow)waWindow.location.href=whatsappUrl;else window.location.href=whatsappUrl;
 });
 function renderStatus(id){const result=document.getElementById("statusResult");const order=getOrders().find(o=>o.id.toLowerCase()===id.trim().toLowerCase());if(!order){result.innerHTML='<div class="statusline">Pesanan tidak ditemukan pada browser ini. Pastikan ID benar atau hubungi admin.</div>';return}
 result.innerHTML=`<div class="statusline"><strong>${order.id}</strong><p>${order.package} — ${rupiah(order.price)}</p><p>Jadwal: ${order.date} pukul ${order.time}</p><span class="status">${order.status}</span></div>`}
@@ -181,11 +175,10 @@ function renderReviews(){const box=document.getElementById("reviewList"),reviews
 box.innerHTML=reviews.map(r=>`<article class="tile" style="margin-top:10px"><div class="row"><strong>${escapeText(r.name)}</strong><span style="color:#fcd34d">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)} (${r.stars}/5)</span></div><p style="margin-top:8px">${escapeText(r.comment)}</p><div class="hint">${new Date(r.createdAt).toLocaleDateString("id-ID")}</div></article>`).join("")}
 function escapeText(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 document.getElementById("reviewForm").addEventListener("submit",e=>{e.preventDefault();const reviews=getReviews();reviews.push({name:document.getElementById("reviewName").value.trim(),stars:Number(document.getElementById("reviewStars").value),comment:document.getElementById("reviewComment").value.trim(),createdAt:new Date().toISOString()});localStorage.setItem(REVIEW_KEY,JSON.stringify(reviews));e.target.reset();renderReviews();alert("Terima kasih! Ulasan tersimpan pada perangkat ini.")});
-document.getElementById("developerLogin").addEventListener("submit",e=>{e.preventDefault();document.getElementById("loginMessage").textContent="Login belum aktif. Hubungkan autentikasi backend terlebih dahulu; kredensial tidak dikirim atau disimpan oleh halaman ini.";});
+
 renderReviews();
 
-document.getElementById("refreshAdmin").addEventListener("click",renderAdmin);
-renderAdmin();
+
 </script>
 </body>
 </html>
