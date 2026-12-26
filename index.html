@@ -59,8 +59,10 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <button class="btn submit" type="submit">Kirim Order ke WhatsApp</button></form>
 </div></section>
 <section id="status" class="wrap"><div class="heading"><h2>Cek Status Pesanan</h2><p>Masukkan ID order yang kamu dapat setelah mengirim pesanan.</p></div><div class="panel">
-<div class="field"><label for="lookupId">ID Pesanan</label><input id="lookupId" placeholder="Contoh: PIXEL-12345678"></div><button class="btn" id="checkStatus" style="margin-top:12px">Cek Status</button><div id="statusResult" aria-live="polite"></div>
-<p class="hint">Catatan: versi demo ini hanya dapat membaca pesanan yang tersimpan di browser/perangkat yang sama. Status lintas perangkat memerlukan database/backend.</p></div></section>
+<div class="field"><label for="lookupId">ID Pesanan</label><input id="lookupId" placeholder="Contoh: PIXEL-12345678"></div>
+<div class="field" style="margin-top:10px"><label for="lookupWa">Nomor WhatsApp saat memesan</label><input id="lookupWa" inputmode="tel" placeholder="Nomor WhatsApp pelanggan"></div>
+<button class="btn" id="checkStatus" style="margin-top:12px">Cek Status Pembayaran</button><div id="statusResult" aria-live="polite"></div>
+<p class="hint">Untuk menjaga privasi, status hanya dapat dilihat menggunakan ID pesanan dan nomor WhatsApp yang digunakan saat order.</p></div></section>
 <section id="testimoni" class="wrap"><div class="heading"><h2>Rating & Testimoni Pelanggan</h2><p>Bagikan pengalamanmu menggunakan layanan PIXELGTPS.</p></div><div class="panel">
 <form id="reviewForm"><div class="formgrid">
 <div class="field"><label for="reviewName">Nama / nickname</label><input id="reviewName" required maxlength="40" placeholder="Nama atau nickname"></div>
@@ -257,9 +259,31 @@ if(appliedPromo){
   finalPrice=Math.round(p.price*(100-appliedPromo.discount_percent)/100);
 }
 const orderId="PIXEL-"+Date.now().toString().slice(-8);
-const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu konfirmasi",createdAt:new Date().toISOString()});saveOrders(orders);
+const {error:orderError}=await supabase.from("pixel_orders").insert({
+  order_code:orderId,
+  customer_name:data.name,
+  whatsapp:data.wa,
+  package_name:p.name,
+  amount:finalPrice,
+  payment_method:data.payment,
+  payment_status:"Menunggu pembayaran",
+  live_date:data.date,
+  live_time:data.time,
+  platform:data.platform,
+  customer_notes:data.notes,
+  promo_code:appliedPromo?.code||null
+});
+if(orderError){
+  if(waWindow)waWindow.close();
+  console.error("Gagal menyimpan order:",orderError);
+  alert("Pesanan belum dapat disimpan. Silakan coba lagi atau hubungi admin.");
+  return;
+}
+const orders=getOrders();orders.push({id:orderId,package:p.name,price:finalPrice,originalPrice:p.price,promo:appliedPromo?.code||null,date:data.date,time:data.time,payment:data.payment,status:"Menunggu pembayaran",createdAt:new Date().toISOString()});saveOrders(orders);
 const message=["HALO PIXELGTPS, SAYA INGIN ORDER","ID Order: "+orderId,"Nama: "+data.name,"WhatsApp: "+data.wa,"Paket: "+p.name,"Harga normal: "+rupiah(p.price),...(appliedPromo?["Kode promo: "+appliedPromo.code,"Diskon: "+appliedPromo.discount_percent+"%"]:[]),"Total setelah diskon: "+rupiah(finalPrice),"Jadwal: "+data.date+" pukul "+data.time,"Platform: "+data.platform,"Pembayaran: "+data.payment,...(ewalletAccount?["Nomor tujuan "+data.payment+": "+ewalletAccount.number,"Bukti pembayaran: terlampir"]:[]),"Catatan: "+(data.notes||"-"),"","Mohon konfirmasi pesanan dan pembayaran."].join("\n");
-document.getElementById("lookupId").value=orderId;renderStatus(orderId);
+document.getElementById("lookupId").value=orderId;
+document.getElementById("lookupWa").value=data.wa;
+await lookupPaymentStatus();
 if(ewalletAccount && proofFile && navigator.canShare && navigator.canShare({files:[proofFile]}) && navigator.share){
   try{
     if(waWindow)waWindow.close();
@@ -275,9 +299,37 @@ if(ewalletAccount && proofFile && navigator.canShare && navigator.canShare({file
   if(waWindow)waWindow.location.href=whatsappUrl;else window.location.href=whatsappUrl;
 }
 });
-function renderStatus(id){const result=document.getElementById("statusResult");const order=getOrders().find(o=>o.id.toLowerCase()===id.trim().toLowerCase());if(!order){result.innerHTML='<div class="statusline">Pesanan tidak ditemukan pada browser ini. Pastikan ID benar atau hubungi admin.</div>';return}
-result.innerHTML=`<div class="statusline"><strong>${order.id}</strong><p>${order.package} — ${rupiah(order.price)}</p><p>Jadwal: ${order.date} pukul ${order.time}</p><span class="status">${order.status}</span></div>`}
-document.getElementById("checkStatus").addEventListener("click",()=>renderStatus(document.getElementById("lookupId").value));
+async function lookupPaymentStatus(){
+  const result=document.getElementById("statusResult");
+  const code=document.getElementById("lookupId").value.trim();
+  const whatsapp=document.getElementById("lookupWa").value.trim();
+  if(!code||!whatsapp){result.innerHTML='<div class="statusline">Masukkan ID pesanan dan nomor WhatsApp terlebih dahulu.</div>';return;}
+  result.innerHTML='<div class="statusline">Memeriksa status pembayaran...</div>';
+  try{
+    const {data,error}=await supabase.rpc("lookup_pixel_order",{p_order_code:code,p_whatsapp:whatsapp});
+    if(error) throw error;
+    const order=data?.[0];
+    if(!order){result.innerHTML='<div class="statusline">Pesanan tidak ditemukan. Periksa kembali ID pesanan dan nomor WhatsApp.</div>';return;}
+    const labels={
+      "Menunggu pembayaran":"Menunggu pembayaran",
+      "Menunggu verifikasi":"Bukti diterima — menunggu verifikasi admin",
+      "Pembayaran diterima":"Pembayaran berhasil dikonfirmasi",
+      "Pembayaran ditolak":"Pembayaran ditolak — hubungi admin"
+    };
+    const statusClass=order.payment_status==="Pembayaran diterima"?"paid":order.payment_status==="Menunggu verifikasi"?"process":"";
+    result.innerHTML='<div class="statusline"><strong>'+escapeText(order.order_code)+'</strong>'+
+      '<p>Paket: '+escapeText(order.package_name)+'</p>'+
+      '<p>Total: '+rupiah(order.amount)+'</p>'+
+      '<p>Metode: '+escapeText(order.payment_method)+'</p>'+
+      '<p>Status: <span class="status '+statusClass+'">'+escapeText(labels[order.payment_status]||order.payment_status)+'</span></p>'+
+      (order.admin_note?'<p>Catatan admin: '+escapeText(order.admin_note)+'</p>':'')+
+      '<p class="hint">Diperbarui: '+new Date(order.updated_at).toLocaleString("id-ID")+'</p></div>';
+  }catch(error){
+    console.error(error);
+    result.innerHTML='<div class="statusline">Gagal memeriksa status. Silakan coba lagi.</div>';
+  }
+}
+document.getElementById("checkStatus").addEventListener("click",lookupPaymentStatus);
 function renderAdmin(){const box=document.getElementById("adminOrders"),orders=getOrders().slice().reverse();if(!orders.length){box.innerHTML='<div class="empty">Belum ada order demo yang dibuat dari browser ini.</div>';return}
 box.innerHTML='<div class="tablewrap"><table><thead><tr><th>ID</th><th>Paket</th><th>Jadwal</th><th>Status</th><th>Ubah</th></tr></thead><tbody>'+orders.map(o=>`<tr><td>${o.id}</td><td>${o.package}</td><td>${o.date} ${o.time}</td><td>${o.status}</td><td><select data-order="${o.id}" aria-label="Ubah status ${o.id}"><option ${o.status==="Menunggu konfirmasi"?"selected":""}>Menunggu konfirmasi</option><option ${o.status==="Pembayaran diterima"?"selected":""}>Pembayaran diterima</option><option ${o.status==="Sedang diproses"?"selected":""}>Sedang diproses</option><option ${o.status==="Selesai"?"selected":""}>Selesai</option></select></td></tr>`).join("")+'</tbody></table></div>';
 box.querySelectorAll("select[data-order]").forEach(sel=>sel.addEventListener("change",()=>{const all=getOrders(),item=all.find(o=>o.id===sel.dataset.order);if(item){item.status=sel.value;saveOrders(all);renderAdmin()}}))}
