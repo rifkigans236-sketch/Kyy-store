@@ -29,6 +29,12 @@ section{padding:34px 0 45px}.heading{text-align:center;margin-bottom:24px}.headi
 <div class="field"><label for="name">Nama pelanggan</label><input id="name" required maxlength="60" placeholder="Nama kamu"></div>
 <div class="field"><label for="wa">Nomor WhatsApp</label><input id="wa" required inputmode="tel" maxlength="20" placeholder="08xxxxxxxxxx"></div>
 <div class="field full"><label for="package">Pilih paket</label><select id="package" required><option value="">-- Pilih paket --</option></select></div>
+<div class="field full">
+  <div class="paybox" id="pricePreview" aria-live="polite">
+    <h3>Rincian harga</h3>
+    <p>Pilih paket untuk melihat harga.</p>
+  </div>
+</div>
 <div class="field"><label for="date">Tanggal live</label><input id="date" type="date" required></div>
 <div class="field"><label for="time">Jam mulai</label><input id="time" type="time" required></div>
 <div class="field full"><label for="platform">Platform live</label><select id="platform" required><option value="">-- Pilih platform --</option><option>TikTok</option><option>YouTube</option></select></div>
@@ -82,6 +88,26 @@ const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",m
 const getOrders=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return[]}};
 const saveOrders=orders=>localStorage.setItem(STORE_KEY,JSON.stringify(orders));
 const cards=document.getElementById("packages"),select=document.getElementById("package");
+const pricePreview=document.getElementById("pricePreview");
+function updatePricePreview(){
+  const index=Number(select.value);
+  const p=select.value!=="" ? packages[index] : null;
+  if(!p){
+    pricePreview.innerHTML="<h3>Rincian harga</h3><p>Pilih paket untuk melihat harga dan diskon.</p>";
+    return;
+  }
+  const discount=appliedPromo ? Number(appliedPromo.discount_percent) : 0;
+  const total=Math.round(p.price*(100-discount)/100);
+  pricePreview.innerHTML=
+    "<h3>Rincian harga</h3>"+
+    "<p>Paket: <strong>"+escapeHtml(p.name)+"</strong></p>"+
+    "<p>Harga normal: <strong>"+rupiah(p.price)+"</strong></p>"+
+    (discount ? "<p style='color:var(--good)'>Diskon ("+discount+"%): -"+rupiah(p.price-total)+"</p>" :
+      "<p>Diskon: <strong>"+(appliedPromo ? "0%" : "Belum ada kode promo")+"</strong></p>")+
+    "<p style='font-size:1.15rem;color:var(--good)'>Total: <strong>"+rupiah(total)+"</strong></p>"+
+    (appliedPromo ? "<p>Kode promo: "+escapeHtml(appliedPromo.code)+"</p>" : "<p class='hint'>Gunakan kode di bagian Tukar Kode Promo untuk mendapat potongan harga, jika tersedia.</p>");
+}
+select.addEventListener("change",updatePricePreview);
 loadPackages().then(() => {
   cards.replaceChildren();
   select.innerHTML = '<option value="">-- Pilih paket --</option>';
@@ -117,15 +143,17 @@ loadPackages().then(() => {
   if (packages.length === 0) {
     cards.textContent = "Belum ada paket aktif.";
   }
+  updatePricePreview();
 }).catch(error => {
   console.error("Gagal memuat paket:", error);
   cards.textContent = "Gagal memuat paket. Silakan hubungi admin.";
 });
-cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
+cards.addEventListener("click",e=>{const b=e.target.closest("button[data-index]");if(!b)return;select.value=b.dataset.index;updatePricePreview();document.querySelectorAll(".package").forEach(x=>x.classList.remove("selected"));b.closest(".package").classList.add("selected");document.getElementById("order").scrollIntoView({behavior:"smooth"})});
 document.getElementById("applyPromo").addEventListener("click",async()=>{
   const code=document.getElementById("promoInput").value.trim().toUpperCase();
   const result=document.getElementById("promoResult");
   appliedPromo=null;
+  updatePricePreview();
   if(!code){result.textContent="Masukkan kode promo terlebih dahulu.";return;}
   result.textContent="Memeriksa kode promo...";
   try{
@@ -140,6 +168,7 @@ document.getElementById("applyPromo").addEventListener("click",async()=>{
     if(data.max_redemptions!==null && data.redeemed_count>=data.max_redemptions) throw new Error("Kuota penukaran promo sudah habis.");
     appliedPromo=data;
     result.textContent="Promo "+data.code+" berhasil dipilih: diskon "+data.discount_percent+"%. Diskon akan dikunci saat order dikirim.";
+    updatePricePreview();
   }catch(error){result.textContent=error.message||"Gagal memeriksa promo.";}
 });
 document.getElementById("year").textContent=new Date().getFullYear();
