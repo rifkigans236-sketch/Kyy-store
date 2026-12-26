@@ -139,6 +139,12 @@
     </section>
 
     <section class="panel">
+      <h2>Status Pembayaran & Pesanan</h2>
+      <p class="muted">Periksa order masuk dan ubah status setelah memeriksa pembayaran secara manual.</p>
+      <div id="paymentOrders"></div>
+    </section>
+
+    <section class="panel">
       <h2>Kelola Promo</h2>
 
       <input id="promoCode" placeholder="Kode promo">
@@ -190,10 +196,13 @@
     $("packageMessage").textContent = "Memuat paket...";
     $("promoMessage").textContent = "Memuat promo...";
 
-    const [packages, promos] = await Promise.all([
+    const [packages, promos, ordersResult] = await Promise.all([
       developer.getPackages(),
-      developer.getPromos()
+      developer.getPromos(),
+      supabase.from("pixel_orders").select("*").order("created_at", {ascending:false})
     ]);
+    if (ordersResult.error) throw ordersResult.error;
+    const orders = ordersResult.data || [];
 
     $("packages").innerHTML = packages.map(item => `
       <div class="item">
@@ -221,8 +230,38 @@
       </div>
     `).join("");
 
+    $("paymentOrders").innerHTML = orders.length ? orders.map(item => `
+      <div class="item">
+        <b>${escapeHtml(item.order_code)} — ${escapeHtml(item.customer_name)}</b>
+        <p>${escapeHtml(item.package_name)} | Rp ${Number(item.amount).toLocaleString("id-ID")}</p>
+        <p>WhatsApp: ${escapeHtml(item.whatsapp)} | Pembayaran: ${escapeHtml(item.payment_method)}</p>
+        <p>Jadwal: ${escapeHtml(item.live_date || "-")} ${escapeHtml(item.live_time || "")} | ${escapeHtml(item.platform || "-")}</p>
+        <p>Dibuat: ${new Date(item.created_at).toLocaleString("id-ID")}</p>
+        <label class="muted" for="paystatus-${escapeHtml(item.order_code)}">Status pembayaran</label>
+        <select id="paystatus-${escapeHtml(item.order_code)}" data-payment-status="${escapeHtml(item.order_code)}">
+          <option ${item.payment_status==="Menunggu pembayaran"?"selected":""}>Menunggu pembayaran</option>
+          <option ${item.payment_status==="Menunggu verifikasi"?"selected":""}>Menunggu verifikasi</option>
+          <option ${item.payment_status==="Pembayaran diterima"?"selected":""}>Pembayaran diterima</option>
+          <option ${item.payment_status==="Pembayaran ditolak"?"selected":""}>Pembayaran ditolak</option>
+        </select>
+        <input id="paynote-${escapeHtml(item.order_code)}" data-payment-note="${escapeHtml(item.order_code)}" value="${escapeHtml(item.admin_note || "")}" placeholder="Catatan admin (opsional)">
+        <button data-save-payment="${escapeHtml(item.order_code)}">Simpan Status</button>
+      </div>
+    `).join("") : '<p class="muted">Belum ada pesanan masuk.</p>';
+
     $("packageMessage").textContent = "";
     $("promoMessage").textContent = "";
+  }
+
+  async function savePaymentStatus(orderCode) {
+    const status = document.querySelector('[data-payment-status="'+CSS.escape(orderCode)+'"]').value;
+    const note = document.querySelector('[data-payment-note="'+CSS.escape(orderCode)+'"]').value.trim();
+    const { error } = await supabase.from("pixel_orders")
+      .update({payment_status:status, admin_note:note, updated_at:new Date().toISOString()})
+      .eq("order_code", orderCode);
+    if (error) throw error;
+    await refresh();
+    alert("Status pembayaran berhasil diperbarui.");
   }
 
   async function login() {
@@ -390,7 +429,9 @@
     const packageId = event.target.dataset.deletePackage;
     const promoId = event.target.dataset.deletePromo;
     const togglePromoId = event.target.dataset.togglePromo;
+    const savePaymentId = event.target.dataset.savePayment;
 
+    if (savePaymentId) savePaymentStatus(savePaymentId).catch(error => alert(error.message));
     if (packageId) deleteItem("packages", packageId);
     if (promoId) deleteItem("promos", promoId);
     if (togglePromoId) {
