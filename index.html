@@ -133,13 +133,13 @@ function updatePricePreview(){
   const total=Math.round(p.price*(100-discount)/100);
   pricePreview.innerHTML=
     "<h3>Rincian harga</h3>"+
-    "<p>Paket: <strong>"+escapeHtml(p.name)+"</strong></p>"+
+    "<p>Paket: <strong>"+escapeText(p.name)+"</strong></p>"+
     (p.custom ? "<p>Perhitungan: "+p.hours+" jam × "+rupiah(CUSTOM_HOURLY_PRICE)+"</p>" : "")+
     "<p>Harga normal: <strong>"+rupiah(p.price)+"</strong></p>"+
     (discount ? "<p style='color:var(--good)'>Diskon ("+discount+"%): -"+rupiah(p.price-total)+"</p>" :
       "<p>Diskon: <strong>"+(appliedPromo ? "0%" : "Belum ada kode promo")+"</strong></p>")+
     "<p style='font-size:1.15rem;color:var(--good)'>Total: <strong>"+rupiah(total)+"</strong></p>"+
-    (appliedPromo ? "<p>Kode promo: "+escapeHtml(appliedPromo.code)+"</p>" : "<p class='hint'>Gunakan kode di bagian Tukar Kode Promo untuk mendapat potongan harga, jika tersedia.</p>");
+    (appliedPromo ? "<p>Kode promo: "+escapeText(appliedPromo.code)+"</p>" : "<p class='hint'>Gunakan kode di bagian Tukar Kode Promo untuk mendapat potongan harga, jika tersedia.</p>");
 }
 select.addEventListener("change",updateCustomDurationField);
 customHoursInput.addEventListener("input",updatePricePreview);
